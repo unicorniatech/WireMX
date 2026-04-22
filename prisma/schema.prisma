@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VerificationState {
+  VERIFIED_RECENT
+  VERIFIED_STALE
+  MATCH_PROBABLE
+  UNVERIFIED_SUGGESTION
+  CONFLICT_DETECTED
+  DEPRECATED
+}
+
+enum CompatibilityStatus {
+  COMPATIBLE
+  WARNING
+  CONFLICT
+}
+
+model Manufacturer {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  websiteUrl String?
+  country    String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  components Component[]
+
+  @@map("manufacturers")
+}
+
+model Component {
+  id                  String          @id @default(cuid())
+  name                String
+  description         String?
+  mpn                 String?
+  aliases             String[]        @default([])
+  family              String?
+  verificationStatus  VerificationState @default(UNVERIFIED_SUGGESTION)
+  confidenceScore     Int             @default(0)
+  rawPayload          Json?
+  manufacturerId      String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  manufacturer        Manufacturer?   @relation(fields: [manufacturerId], references: [id])
+  supplierOffers      SupplierOffer[]
+  cadAssets           CadAsset[]
+  mechanicalAssets    MechanicalAsset[]
+  verificationEvents  VerificationEvent[]
+
+  @@index([mpn])
+  @@index([family])
+  @@map("components")
+}
+
+model SupplierOffer {
+  id                  String            @id @default(cuid())
+  componentId         String
+  supplier            String
+  supplierSku         String?
+  mpn                 String?
+  offerUrl            String?
+  currency            String?
+  unitPrice           Decimal?          @db.Decimal(12, 4)
+  stockQuantity       Int?
+  leadTimeDays        Int?
+  verificationStatus  VerificationState @default(UNVERIFIED_SUGGESTION)
+  confidenceScore     Int               @default(0)
+  verifiedAt          DateTime?
+  rawPayload          Json?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  component           Component         @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  verificationEvents  VerificationEvent[]
+
+  @@index([componentId, supplier])
+  @@index([verificationStatus])
+  @@map("supplier_offers")
+}
+
+model CadAsset {
+  id                 String            @id @default(cuid())
+  componentId        String
+  source             String
+  symbolUrl          String?
+  footprintUrl       String?
+  model3dUrl         String?
+  packageName        String?
+  verificationStatus VerificationState @default(UNVERIFIED_SUGGESTION)
+  confidenceScore    Int               @default(0)
+  rawPayload         Json?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  component          Component         @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@map("cad_assets")
+}
+
+model MechanicalAsset {
+  id                 String            @id @default(cuid())
+  componentId        String
+  source             String
+  assetType          String
+  assetUrl           String?
+  format             String?
+  verificationStatus VerificationState @default(UNVERIFIED_SUGGESTION)
+  confidenceScore    Int               @default(0)
+  rawPayload         Json?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  component          Component         @relation(fields: [componentId], references: [id], onDelete: Cascade)
+
+  @@map("mechanical_assets")
+}
+
+model CompatibilityRule {
+  id                String             @id @default(cuid())
+  name              String
+  ruleType          String
+  statusOnFail      CompatibilityStatus
+  expression        String
+  version           String             @default("1.0.0")
+  active            Boolean            @default(true)
+  rawPayload        Json?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([ruleType, active])
+  @@map("compatibility_rules")
+}
+
+model ProjectTemplate {
+  id                String            @id @default(cuid())
+  name              String
+  description       String?
+  targetController  String?
+  constraints       Json?
+  verificationStatus VerificationState @default(UNVERIFIED_SUGGESTION)
+  confidenceScore   Int               @default(0)
+  rawPayload        Json?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@map("project_templates")
+}
+
+model VerificationEvent {
+  id                String            @id @default(cuid())
+  componentId       String?
+  supplierOfferId   String?
+  eventType         String
+  source            String
+  success           Boolean
+  verificationState VerificationState
+  message           String?
+  verifiedAt        DateTime          @default(now())
+  rawPayload        Json?
+  createdAt         DateTime          @default(now())
+
+  component         Component?        @relation(fields: [componentId], references: [id], onDelete: SetNull)
+  supplierOffer     SupplierOffer?    @relation(fields: [supplierOfferId], references: [id], onDelete: SetNull)
+
+  @@index([verifiedAt])
+  @@index([eventType, success])
+  @@map("verification_events")
+}

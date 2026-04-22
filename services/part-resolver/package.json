@@ -1,0 +1,25 @@
+{
+  "name": "@wiremx/part-resolver",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/server.js",
+  "types": "dist/server.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/server.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.7.0",
+    "@wiremx/component-graph": "workspace:*",
+    "@wiremx/compatibility-engine": "workspace:*",
+    "@wiremx/config": "workspace:*",
+    "@wiremx/scoring-engine": "workspace:*",
+    "@wiremx/shared-types": "workspace:*",
+    "@wiremx/source-connectors": "workspace:*",
+    "@wiremx/verification-engine": "workspace:*",
+    "express": "^4.21.2"
+  }
+}

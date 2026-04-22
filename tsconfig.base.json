@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "dist",
+    "baseUrl": ".",
+    "paths": {
+      "@wiremx/shared-types": ["packages/shared-types/src/index.ts"],
+      "@wiremx/component-graph": ["packages/component-graph/src/index.ts"],
+      "@wiremx/scoring-engine": ["packages/scoring-engine/src/index.ts"],
+      "@wiremx/config": ["packages/config/src/index.ts"],
+      "@wiremx/verification-engine": ["services/verification-engine/src/index.ts"],
+      "@wiremx/compatibility-engine": ["services/compatibility-engine/src/index.ts"],
+      "@wiremx/source-connectors": ["services/source-connectors/src/index.ts"]
+    }
+  }
+}
